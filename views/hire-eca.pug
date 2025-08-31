@@ -1,0 +1,124 @@
+doctype html
+html(lang="en")
+  head
+    meta(charset="UTF-8")
+    meta(name="viewport", content="width=device-width, initial-scale=1.0")
+    title= title
+    script(src="https://cdn.socket.io/4.7.5/socket.io.min.js")
+    script(src="https://cdn.jsdelivr.net/npm/ethers@6.8.0/dist/ethers.umd.min.js")
+
+    style.
+      .limit-width {
+        max-width: 800px;
+      }
+      .form-group {
+        margin: 1em 0;
+      }
+      label {
+        display: block;
+        margin-bottom: 0.3em;
+        font-weight: bold;
+      }
+      #durationValue, #costValue {
+        font-weight: bold;
+      }
+
+  body
+    h1 Hire Eca
+    .limit-width
+      p When hiring an Eca, your live location will be shared and their live location will be shared. Your BDAG will be held until until the Eca completes their job, after which they will be paid out. If they do not complete their job, you will be refunded.
+      button(onclick="location.href='/home'") Back to Home
+
+      form#ecaForm
+        .form-group
+          label(for="gender") Gender
+          select#gender(name="gender")
+            option(value="male") Male
+            option(value="female") Female
+
+        .form-group
+          label(for="duration") Duration: 
+            span#durationValue 30 minutes
+            |  — Cost: 
+            span#costValue
+          input#duration(type="range" name="duration" min="5" max="480" step="5" value="30")
+
+        button(type="submit") Submit
+
+    script.
+      const token = localStorage.getItem("token")
+
+      if (!token) {
+        alert("Not logged in!")
+      } else {
+        const durationInput = document.getElementById("duration")
+        const durationValue = document.getElementById("durationValue")
+        const costValue = document.getElementById("costValue")
+        const costPerMinute = 2 // BDAG per minute
+
+        // live update slider value and cost
+        durationInput.addEventListener("input", () => {
+          const mins = durationInput.value
+          // update duration text
+          if (mins < 60) {
+            durationValue.textContent = `${mins} minutes`
+          } else {
+            const hours = Math.floor(mins / 60)
+            const remainder = mins % 60
+            durationValue.textContent = remainder > 0 ? `${hours}h ${remainder}m` : `${hours}h`
+          }
+          // update cost text
+          const bdagAmount = (mins * costPerMinute).toFixed(2)
+          costValue.textContent = `${bdagAmount} BDAG`
+        })
+
+        // handle form submit
+        const form = document.getElementById("ecaForm")
+        form.addEventListener("submit", async (e) => {
+          e.preventDefault();
+
+          const gender = document.getElementById("gender").value;
+          const duration = parseInt(document.getElementById("duration").value);
+          const bdagAmount = (duration * costPerMinute).toFixed(2); // BDAG native token
+
+          const token = localStorage.getItem('token')
+          const hireRes = await fetch("/api/hire-eca", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+               "Authorization": `Bearer ${token}`
+            },
+            body: JSON.stringify({
+              gender,
+              duration,
+              bdagAmount
+            })
+          });
+
+          const j = await hireRes.json();
+
+          if (j.error === 'none_available') {
+            alert("No Ecas available at the moment. Please try again later.");
+            return;
+          }
+
+          const ecaId = j.ecaId
+
+          console.log('amount:', bdagAmount)
+          const paymentRes = await fetch("/api/hire-eca-payment", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+               "Authorization": `Bearer ${token}`
+            },
+            body: JSON.stringify({
+              ecaId: ecaId,
+              gender,
+              duration,
+              bdagAmount
+            })
+          });
+
+          location.href = '/eca-hired'
+        });
+      }

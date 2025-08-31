@@ -1,0 +1,58 @@
+doctype html
+html(lang="en")
+  head
+    meta(charset="UTF-8")
+    meta(name="viewport", content="width=device-width, initial-scale=1.0")
+    title= title
+    script(src="https://cdn.jsdelivr.net/npm/ethers@6.8.0/dist/ethers.umd.min.js")
+  body
+    h1 Welcome to Ecade
+    p Login to continue
+    button#loginBtn Login with MetaMask
+    p#status
+
+    script.
+      const loginBtn = document.getElementById('loginBtn')
+      const status = document.getElementById('status')
+
+      loginBtn.addEventListener('click', async () => {
+        if (!window.ethereum) {
+          status.innerText = "MetaMask not installed!"
+          return
+        }
+
+        try {
+          // Connect wallet
+          const accounts = await ethereum.request({ method: "eth_requestAccounts" })
+          const address = accounts[0]
+          status.innerText = "Wallet connected: " + address
+
+          // Request nonce from backend
+          const nonceRes = await fetch(`/api/nonce?address=${address}`)
+          const { nonce } = await nonceRes.json()
+
+          // Sign nonce
+          const provider = new ethers.BrowserProvider(window.ethereum)
+          const signer = await provider.getSigner()
+          const signature = await signer.signMessage("Login nonce: " + nonce) // nonce signed with private key
+
+          // Send signature to backend to authenticate
+          const loginRes = await fetch("/api/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ address, signature })
+          })
+          const data = await loginRes.json()
+
+          if (data.token) {
+            status.innerText = "Login successful! JWT: " + data.token
+            localStorage.setItem('token', data.token)
+            location.href = "/home"
+          } else {
+            status.innerText = "Login failed: " + (data.error || "Unknown error")
+          }
+        } catch (err) {
+          console.error(err)
+          status.innerText = "Login error: " + err.message
+        }
+      })

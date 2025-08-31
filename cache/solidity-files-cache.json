@@ -1,0 +1,42 @@
+{
+  "_format": "hh-sol-cache-2",
+  "files": {
+    "C:\\Users\\bbdnet3489\\Documents\\GitHub\\Ecade\\contracts\\EcaEscrow.sol": {
+      "lastModificationDate": 1756633248217,
+      "contentHash": "7b31dcb2fe8f5150089194d9228e5854",
+      "sourceName": "contracts/EcaEscrow.sol",
+      "solcConfig": {
+        "version": "0.8.22",
+        "settings": {
+          "evmVersion": "paris",
+          "optimizer": {
+            "enabled": false,
+            "runs": 200
+          },
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata"
+              ],
+              "": [
+                "ast"
+              ]
+            }
+          }
+        }
+      },
+      "imports": [],
+      "versionPragmas": [
+        "^0.8.22"
+      ],
+      "artifacts": [
+        "EcaEscrow",
+        "IERC20"
+      ]
+    }
+  }
+}

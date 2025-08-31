@@ -1,0 +1,77 @@
+doctype html
+html(lang="en")
+  head
+    meta(charset="UTF-8")
+    meta(name="viewport", content="width=device-width, initial-scale=1.0")
+    title= title
+    script(src="https://cdn.socket.io/4.7.5/socket.io.min.js")
+
+    style.
+      .limit-width {
+        max-width: 800px;
+      }
+      #jobInfo {
+        margin-top: 1em;
+        padding: 0.8em;
+        border: 1px solid #ccc;
+        background-color: #f9f9f9;
+      }
+
+      #emergency-container.active {
+        margin-top: 20px;
+        outline: 5px dashed red;
+        padding: 20px;
+      }
+
+  body
+    h1 You're Available As An Eca
+    .limit-width
+      p You will be notified when a nearby user is hiring an Eca or is in an emergy situation.
+      p If a user is hiring, you are able to accept or decline the request. By accepting, your live location will be shared with them, their live location will be shared with you, and you will receive payment in BDAG once you have completed your time with the user.
+      p If a user is in an emergency situation, their live location is shared. If you are the first or second to respond, you will become eligible to receive payment from them. Once the user has marked that they are safe, you will receive payment if you are still with them. If you leave before they are safe, you will not receive payment.
+
+      button(onclick="location.href='/home'") Back to Home
+
+      #jobInfo.hidden
+
+      #emergency-container
+
+    script.
+      const token = localStorage.getItem("token")
+
+      if (!token) {
+        alert("Not logged in!")
+      } else {
+        const socket = io({ query: { auth: token } })
+
+        socket.on("connect", () => {
+          console.log("Connected to server with JWT auth")
+        })
+
+        socket.on("disconnect", () => {
+          console.log("Disconnected from server")
+        })
+
+        const jobInfo = document.getElementById("jobInfo")
+        const emergencyContainer = document.getElementById("emergency-container")
+
+        socket.on("jobRequest", (data) => {
+          console.log("New job request:", data)
+          
+          // display paidAmount and duration
+          jobInfo.classList.remove("hidden")
+          jobInfo.innerHTML = `
+            <strong>Job Details:</strong><br>
+            Duration: ${data.duration} minutes<br>
+            Amount to be paid: ${data.paidAmount} BDAG<br>
+            Location: *map below
+          `
+        })
+
+        socket.on("emergencyUserUpdate", (data) => {
+          
+          // display paidAmount and duration
+          emergencyContainer.classList.add("active")
+          emergencyContainer.innerHTML = data
+        })
+      }

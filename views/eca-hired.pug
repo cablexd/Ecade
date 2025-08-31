@@ -1,0 +1,32 @@
+doctype html
+html(lang="en")
+  head
+    meta(charset="UTF-8")
+    meta(name="viewport", content="width=device-width, initial-scale=1.0")
+    title= title
+
+  body
+    h1 Eca Hired
+    .limit-width
+      p Your Eca is arriving soon.
+
+    script.
+      const token = localStorage.getItem("token")
+
+      if (!token) {
+        alert("Not logged in!")
+      } else {
+        const socket = io({ query: { auth: token } })
+
+        socket.on("connect", () => {
+          console.log("Connected to server with JWT auth")
+        })
+
+        socket.on("ecaLocationUpdate", () => {
+          console.log("Updating Eca location")
+        })
+
+        socket.on("disconnect", () => {
+          console.log("Disconnected from server")
+        })
+      }

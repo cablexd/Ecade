@@ -1,0 +1,60 @@
+doctype html
+html(lang="en")
+  head
+    meta(charset="UTF-8")
+    meta(name="viewport", content="width=device-width, initial-scale=1.0")
+    title= title
+
+    style.
+      #buttons-container {
+        display: flex;
+        gap: 20px;
+        margin-top: 20px;
+
+        button {
+          padding: 10px 20px;
+          font-size: 16px;
+          cursor: pointer;
+        }
+
+        button.emergency {
+          background-color: red;
+          color: white;
+          font-weight: bold;
+        }
+      }
+  body
+    h1 Welcome To Ecade
+
+    h2 What is an Eca?
+    p An <b>Eca</b> is a personal bodyguard or temporary friend you can hire to accompany you to events, parties, or social gatherings. Ecas provide companionship and ensure your safety in various situations.
+
+    h2 Emergency?
+
+    p If you're in an emergency situation, you have a few options:
+
+    ol
+      li Use the emergency button to notify nearby Ecas to come to your resue. Requires paying <b>BDAG</b> before hand.
+      li Livestream your environment to discourage attackers and provide evidence to authorities.
+
+    p Emergency button credit: 0 BDAG
+
+    script.
+      function emergency() {
+        const token = localStorage.getItem('token')
+        fetch('/api/emergency', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            "Authorization": `Bearer ${token}`
+          },
+          body: JSON.stringify({ token: localStorage.getItem('token') })
+        })
+      }
+
+    #buttons-container
+      button(onclick="location.href='/hire-eca'") Hire Eca
+      button.emergency(onclick="emergency()") EMERGENCY
+      button Add Emergency Button Credit (BDAG)
+      button(onclick="location.href='/eca'") Become Eca
+      
